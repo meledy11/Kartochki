@@ -1,782 +1,1525 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes" />
-  <title>В магазине · 在商店 · Китайская + Русская озвучка</title>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html, body { height: 100%; overflow: hidden; }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>房间 · Комната</title>
+<style>
+:root{--ink:#1d2330;--mut:#7a8190;--line:#e7e9ef;--bg:#f6f7fb}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{
+  max-width:480px;margin:0 auto;height:100vh;height:100dvh;
+  display:flex;flex-direction:column;overflow:hidden;
+  background:var(--bg);color:var(--ink);
+  font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+}
+button{font-family:inherit}
 
-    body {
-      font-family: system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
-      background: linear-gradient(145deg, #eef5e8 0%, #e2ebd4 100%);
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 12px;
-    }
+/* шапка */
+header{padding:12px 16px 6px;flex:none}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+h1{font-size:20px;margin:0;font-weight:700}
+#sub{font-size:12px;color:var(--mut);white-space:nowrap}
+.bar{height:6px;background:var(--line);border-radius:6px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5c8dff,#8aa9ff);border-radius:6px;transition:width .4s}
+#cnt{font-size:12px;color:var(--mut);margin-top:4px}
 
-    .container {
-      max-width: 780px;
-      width: 100%;
-      height: 98vh;
-      max-height: 700px;
-      background: rgba(252, 255, 245, 0.55);
-      backdrop-filter: blur(4px);
-      border-radius: 48px;
-      padding: 20px 16px 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.18), 0 8px 20px rgba(0, 0, 0, 0.08);
-      border: 1px solid rgba(190, 215, 165, 0.6);
-      display: flex;
-      flex-direction: column;
-    }
+/* вкладки */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:6px 16px 8px;scrollbar-width:none;flex:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  flex:none;border:1px solid var(--line);background:#fff;border-radius:20px;
+  padding:6px 11px;font-size:13px;color:var(--ink);cursor:pointer;white-space:nowrap;
+  touch-action:manipulation;transition:background-color .2s,color .2s,border-color .2s;
+}
+.tab.on{background:var(--tc);border-color:var(--tc);color:#fff}
 
-    h1 {
-      text-align: center;
-      font-weight: 700;
-      font-size: 1.6rem;
-      color: #2a3d1a;
-      margin-bottom: 2px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      flex-shrink: 0;
-    }
+/* страницы */
+#stage{
+  flex:1;min-height:0;display:flex;overflow-x:auto;
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;
+}
+#stage::-webkit-scrollbar{display:none}
+.page{
+  flex:0 0 100%;width:100%;height:100%;min-height:0;scroll-snap-align:start;
+  display:flex;flex-direction:column;padding:6px 14px 0;
+}
+.grid{
+  flex:1;min-height:0;display:grid;
+  grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);
+  gap:10px;padding-bottom:10px;
+}
 
-    .subhead {
-      text-align: center;
-      font-size: 0.85rem;
-      color: #4a6430;
-      background: #e6efd4;
-      display: inline-block;
-      padding: 4px 20px;
-      border-radius: 40px;
-      margin: 0 auto 10px;
-      flex-shrink: 0;
-    }
+/* карточка */
+.card{
+  position:relative;container-type:inline-size;
+  background:#fff;border:1.5px solid var(--line);border-radius:18px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:18px 6px 8px;min-height:0;overflow:hidden;cursor:pointer;
+  box-shadow:0 2px 8px -4px rgba(20,30,60,.18);
+  touch-action:manipulation;
+  transition:transform .15s,background-color .2s,border-color .2s,box-shadow .2s;
+  animation:pop .45s cubic-bezier(.2,.8,.2,1) backwards;
+}
+.card::before{
+  content:'';position:absolute;left:0;top:50%;transform:translateY(-30%);
+  width:4px;height:10%;border-radius:0 4px 4px 0;background:var(--c);
+  transition:height .2s;
+}
+.card:active:not(.sel){transform:scale(.97)}
+.card.sel{
+  transform:scale(1.20);
+  border-color:var(--c);
+  background:linear-gradient(180deg,var(--soft),#fff 75%);
+  box-shadow:0 0 0 3px var(--soft),0 12px 26px -10px var(--c);
+}
+.card.sel::before{height:55%}
+.em{position:absolute;top:7px;left:9px;font-size:14px;line-height:1;opacity:.5}
+.ind{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%}
+.ind.has{background:#2fb87a}
+.ind.live{background:#ff4d4f;animation:blink 1s infinite}
+.zh{font-weight:700;line-height:1;font-size:30cqw;white-space:nowrap}
+.card.long .zh{font-size:30cqw}
+.card.l4 .zh{font-size:28cqw}
+.py{font-size:12px;color:var(--mut);margin-top:6px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ru{
+  margin-top:4px;
+  max-width:92%;
+  padding:3px 8px;
+  border-radius:12px;
+  background:var(--soft);
+  color:var(--d);
+  font-size:11.5px; 
+  line-height:1.15;
+  text-align:center;
+  
+  /* Блок для 2 строк с обрезкой */
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+  
+  /* Магия для длинных слов: */
+  word-break: break-word;      /* Разрешает перенос внутри слова */
+  overflow-wrap: anywhere;     /* Гарантирует, что слово не вылезет за границы */
+  hyphens: auto;               /* Добавляет переносы (если поддерживается) */
+}
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      flex: 1;
-      align-content: stretch;
-      min-height: 0;
-    }
+/* номера записи внизу страницы, прокрутка в сторону */
+.nums{
+  flex:none;display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px;
+  scrollbar-width:none;scroll-snap-type:x proximity;
+}
+.nums::-webkit-scrollbar{display:none}
+.num{
+  flex:0 0 36px;width:36px;height:28px;border-radius:9px;padding:0;
+  border:1px solid var(--line);background:#fff;color:var(--ink);
+  font-size:12px;font-weight:600;cursor:pointer;touch-action:manipulation;
+  display:flex;align-items:center;justify-content:center;scroll-snap-align:center;
+  transition:transform .15s,background-color .2s,border-color .2s,color .2s;
+}
+.num.has{border-color:#2fb87a;color:#17875a;background:#eefbf4}
+.num.live{border-color:#ff4d4f;color:#d9363e;background:#fff0f0;animation:blink 1s infinite}
+.num.sel{background:var(--ink);color:#fff;border-color:var(--ink);transform:scale(1.08)}
 
-    .card {
-      border-radius: 24px;
-      padding: 8px 4px 10px;
-      box-shadow: 0 6px 0 rgba(0, 0, 0, 0.10), 0 6px 16px rgba(0, 0, 0, 0.10);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      transition: transform 0.12s ease, box-shadow 0.2s;
-      cursor: pointer;
-      border: 2px solid rgba(255, 255, 255, 0.6);
-      position: relative;
-      min-height: 0;
-      user-select: none;
-    }
+/* подвал: навигация */
+.foot{
+  flex:none;background:#fff;border-top:1px solid var(--line);
+  padding:8px 10px calc(10px + env(safe-area-inset-bottom));
+}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.nav button{
+  width:56px;height:44px;border-radius:14px;border:1px solid var(--line);
+  background:#fff;font-size:22px;color:var(--ink);cursor:pointer;touch-action:manipulation;
+}
+.nav button:disabled{opacity:.35}
+#pos{font-size:14px;color:var(--mut);font-variant-numeric:tabular-nums}
 
-    .card:active { transform: scale(0.95); }
-
-    .card.active {
-      border-bottom: 6px solid var(--card-color, #9ab87a);
-      box-shadow: 0 8px 0 rgba(0, 0, 0, 0.06), 0 8px 20px rgba(0, 0, 0, 0.18);
-    }
-
-    .emoji-big {
-      font-size: 2.0rem;
-      line-height: 1.1;
-      display: inline-block;
-      animation: floatEmoji 2.8s infinite alternate ease-in-out;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.08));
-    }
-
-    @keyframes floatEmoji {
-      0% { transform: translateY(-3px) rotate(-2deg); }
-      100% { transform: translateY(6px) rotate(3deg); }
-    }
-
-    .hanzi {
-      font-size: 2.2rem;
-      font-weight: 700;
-      line-height: 1.1;
-      margin: 2px 0 0px;
-      letter-spacing: 1px;
-      color: #1e2c10;
-      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
-    }
-
-    .pinyin {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #2f3e1c;
-      background: rgba(235, 245, 220, 0.8);
-      padding: 1px 10px;
-      border-radius: 30px;
-      margin: 1px 0 2px;
-    }
-
-    .russian {
-      font-size: 0.8rem;
-      font-weight: 500;
-      color: #2e3b1d;
-      background: rgba(220, 235, 200, 0.6);
-      padding: 1px 10px;
-      border-radius: 30px;
-      margin-top: 1px;
-    }
-
-    /* Цвета карточек — магазин */
-    .card[data-color="choose"] { --card-color: #7a9bb8; background: #d6e4f0; }
-    .card[data-color="weigh"] { --card-color: #b8976a; background: #f0e2cc; }
-    .card[data-color="pack"] { --card-color: #8f7a5a; background: #e6dbc9; }
-    .card[data-color="scan"] { --card-color: #6b8f5e; background: #dce8d2; }
-    .card[data-color="card"] { --card-color: #d98cb3; background: #f7dbe8; }
-    .card[data-color="pay"] { --card-color: #9b7ec9; background: #e8dff5; }
-    .card[data-color="discount"] { --card-color: #c98a5e; background: #f5e0d0; }
-    .card[data-color="change"] { --card-color: #8f9b5a; background: #e8f0d0; }
-    .card[data-color="sale"] { --card-color: #4a90d9; background: #d0e5f5; }
-    .card[data-color="cart"] { --card-color: #b86a8a; background: #f0d6e0; }
-    .card[data-color="cashier"] { --card-color: #6a8ab8; background: #d0dcef; }
-    .card[data-color="bag"] { --card-color: #a88a5e; background: #eee0cc; }
-
-    .footer-note {
-      margin-top: 10px;
-      text-align: center;
-      font-size: 0.8rem;
-      color: #4a6430;
-      background: #dfeacb;
-      padding: 6px 16px;
-      border-radius: 60px;
-      display: inline-block;
-      width: auto;
-      flex-shrink: 0;
-      align-self: center;
-    }
-
-    .footer-note span { font-weight: 600; }
-
-    /* ——— ПАНЕЛЬ ЗАПИСИ ——— */
-    .rec-panel {
-      margin-top: 8px;
-      padding: 6px 8px;
-      background: #e6efd4;
-      border-radius: 20px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 4px;
-      flex-shrink: 0;
-      border: 1px solid rgba(190, 215, 165, 0.6);
-    }
-    .rec-panel-title {
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: #4a6430;
-      margin-right: 2px;
-    }
-    .rec-num {
-      width: 24px;
-      height: 24px;
-      border-radius: 8px;
-      border: 1px solid rgba(255,255,255,0.85);
-      background: #fff;
-      box-shadow: 0 2px 0 rgba(0,0,0,0.10);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.65rem;
-      font-weight: 700;
-      color: #2a3d1a;
-      cursor: pointer;
-      padding: 0;
-      transition: transform 0.12s ease, background 0.2s ease;
-      line-height: 1;
-      user-select: none;
-      -webkit-appearance: none;
-      appearance: none;
-    }
-    .rec-num:active { transform: scale(0.9); }
-    .rec-num.recording {
-      background: #ff7070;
-      color: #fff;
-      animation: pulse2 1s infinite;
-    }
-    .rec-num.has-rec {
-      background: #7ae8a8;
-      color: #fff;
-    }
-    @keyframes pulse2 {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255,80,80,0.7); }
-      50% { box-shadow: 0 0 0 5px rgba(255,80,80,0); }
-    }
-
-    .rec-indicator {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.55rem;
-      font-weight: 700;
-      background: #7ae8a8;
-      color: #fff;
-      box-shadow: 0 1px 3px rgba(30,90,50,0.3);
-      z-index: 5;
-      line-height: 1;
-    }
-    .rec-indicator.show { display: flex; }
-    .rec-indicator.recording {
-      background: #ff6060;
-      animation: pulse 1s infinite;
-    }
-    @keyframes pulse {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(255,80,80,0.7); }
-      50% { box-shadow: 0 0 0 8px rgba(255,80,80,0); }
-    }
-    .card.has-rec {
-      border-bottom-color: #7ae8a8 !important;
-    }
-
-    @media (max-width: 600px) {
-      .container { padding: 12px 10px 16px; max-height: 650px; }
-      .grid { gap: 8px; }
-      .hanzi { font-size: 1.9rem; }
-      .emoji-big { font-size: 1.8rem; }
-      .pinyin { font-size: 0.75rem; padding: 0px 8px; }
-      .russian { font-size: 0.7rem; padding: 0px 8px; }
-      h1 { font-size: 1.3rem; }
-      .subhead { font-size: 0.75rem; padding: 2px 16px; margin-bottom: 6px; }
-      .rec-num { width: 20px; height: 20px; font-size: 0.58rem; }
-    }
-
-    @media (max-width: 420px) {
-      .grid { gap: 5px; grid-template-columns: repeat(4, 1fr); }
-      .hanzi { font-size: 1.5rem; }
-      .emoji-big { font-size: 1.4rem; }
-      .card { padding: 5px 3px 7px; border-radius: 16px; }
-      .pinyin { font-size: 0.65rem; padding: 0px 5px; }
-      .russian { font-size: 0.6rem; padding: 0px 5px; }
-      .footer-note { font-size: 0.65rem; padding: 4px 12px; margin-top: 6px; }
-      .rec-num { width: 18px; height: 18px; font-size: 0.52rem; }
-      .rec-panel { padding: 4px 6px; gap: 3px; }
-      .rec-panel-title { font-size: 0.58rem; }
-    }
-
-    @media (max-height: 650px) {
-      .container { max-height: 96vh; padding: 12px 12px 16px; }
-      .hanzi { font-size: 1.8rem; }
-      .emoji-big { font-size: 1.6rem; }
-      h1 { font-size: 1.2rem; }
-      .subhead { font-size: 0.7rem; margin-bottom: 4px; padding: 2px 14px; }
-      .grid { gap: 6px; }
-      .card { padding: 5px 3px 7px; }
-      .footer-note { padding: 4px 12px; margin-top: 6px; font-size: 0.7rem; }
-    }
-  </style>
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes blink{50%{opacity:.35}}
+</style>
 </head>
 <body>
-
-<div class="container">
-  <h1><span>🛒</span> 在商店 · zài shāngdiàn <span>🏪</span></h1>
-  <div style="text-align: center; flex-shrink: 0;">
-    <span class="subhead">в магазине · 在商店里</span>
+<header>
+  <div class="top"><h1>房间 · Комната</h1><span id="sub"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <div id="cnt"></div>
+</header>
+<nav class="tabs" id="tabs"></nav>
+<main id="stage"></main>
+<footer class="foot">
+  <div class="nav">
+    <button id="prev" type="button">‹</button>
+    <span id="pos"></span>
+    <button id="next" type="button">›</button>
   </div>
-
-  <div class="grid" id="cardGrid">
-    <div class="card" data-color="choose" data-key="c1" data-hanzi-audio="挑选" data-russian-audio="выбирать">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">👆</div>
-      <div class="hanzi">挑选</div>
-      <div class="pinyin">tiāo xuǎn</div>
-      <div class="russian">выбирать</div>
-    </div>
-
-    <div class="card" data-color="weigh" data-key="c2" data-hanzi-audio="称重" data-russian-audio="взвешивать">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">⚖️</div>
-      <div class="hanzi">称重</div>
-      <div class="pinyin">chēng zhòng</div>
-      <div class="russian">взвешивать</div>
-    </div>
-
-    <div class="card" data-color="pack" data-key="c3" data-hanzi-audio="装袋" data-russian-audio="упаковать в пакет">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🛍️</div>
-      <div class="hanzi">装袋</div>
-      <div class="pinyin">zhuāng dài</div>
-      <div class="russian">упаковать в пакет</div>
-    </div>
-
-    <div class="card" data-color="scan" data-key="c4" data-hanzi-audio="扫码" data-russian-audio="сканировать штрихкод">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">📱</div>
-      <div class="hanzi">扫码</div>
-      <div class="pinyin">sǎo mǎ</div>
-      <div class="russian">сканировать штрихкод</div>
-    </div>
-
-    <div class="card" data-color="card" data-key="c5" data-hanzi-audio="刷卡" data-russian-audio="оплатить картой">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">💳</div>
-      <div class="hanzi">刷卡</div>
-      <div class="pinyin">shuā kǎ</div>
-      <div class="russian">оплатить картой</div>
-    </div>
-
-    <div class="card" data-color="pay" data-key="c6" data-hanzi-audio="付款" data-russian-audio="оплатить счёт">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">💰</div>
-      <div class="hanzi">付款</div>
-      <div class="pinyin">fù kuǎn</div>
-      <div class="russian">оплатить счёт</div>
-    </div>
-
-    <div class="card" data-color="discount" data-key="c7" data-hanzi-audio="打折" data-russian-audio="скидка, распродажа">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🏷️</div>
-      <div class="hanzi">打折</div>
-      <div class="pinyin">dǎ zhé</div>
-      <div class="russian">скидка, распродажа</div>
-    </div>
-
-    <div class="card" data-color="change" data-key="c8" data-hanzi-audio="找零" data-russian-audio="сдача">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🪙</div>
-      <div class="hanzi">找零</div>
-      <div class="pinyin">zhǎo líng</div>
-      <div class="russian">сдача</div>
-    </div>
-
-    <div class="card" data-color="sale" data-key="c9" data-hanzi-audio="折扣" data-russian-audio="скидка, −30%">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🔻</div>
-      <div class="hanzi">折扣</div>
-      <div class="pinyin">zhé kòu</div>
-      <div class="russian">скидка, −30%</div>
-    </div>
-
-    <div class="card" data-color="cart" data-key="c10" data-hanzi-audio="推车" data-russian-audio="тележка">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🛒</div>
-      <div class="hanzi">推车</div>
-      <div class="pinyin">tuī chē</div>
-      <div class="russian">тележка</div>
-    </div>
-
-    <div class="card" data-color="cashier" data-key="c11" data-hanzi-audio="收银台" data-russian-audio="касса">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🧾</div>
-      <div class="hanzi">收银台</div>
-      <div class="pinyin">shōu yín tái</div>
-      <div class="russian">касса</div>
-    </div>
-
-    <div class="card" data-color="bag" data-key="c12" data-hanzi-audio="袋子" data-russian-audio="пакет">
-      <div class="rec-indicator" data-indicator>✓</div>
-      <div class="emoji-big">🛍️</div>
-      <div class="hanzi">袋子</div>
-      <div class="pinyin">dài zi</div>
-      <div class="russian">пакет</div>
-    </div>
-  </div>
-
-  <div class="rec-panel" id="recPanel">
-    <span class="rec-panel-title">🎙️ запись:</span>
-  </div>
-
-  <div style="display: flex; justify-content: center; flex-shrink: 0;">
-    <div class="footer-note">
-      <span>🎧</span> нажми на карточку — озвучка · <b>цифра</b> — запись · повтор — удалить
-    </div>
-  </div>
-</div>
+</footer>
 
 <script>
-  (function() {
-    const cards = document.querySelectorAll('.card');
-    const recPanel = document.getElementById('recPanel');
+const PAGE_SIZE=12, TARGET_RATE=16000;
 
-    let audioUnlocked = false;
-    let sharedAudioCtx = null;
+const CATS=[
+{k:'rooms',    name:'Комнаты',     ico:'🏠',c:'#5c8dff',s:'#dfe9ff',d:'#2d52c4'},
+{k:'furniture',name:'Мебель',      ico:'🛋️',c:'#ff9a5a',s:'#ffe8d8',d:'#c2531c'},
+{k:'tech',     name:'Техника',     ico:'📺',c:'#3fbf9f',s:'#d9f5ec',d:'#17765c'},
+{k:'textile',  name:'Текстиль',    ico:'🧶',c:'#f08c8c',s:'#ffe1e1',d:'#b33a3a'},
+{k:'decor',    name:'Декор',       ico:'🪴',c:'#ec6b9a',s:'#fde3ee',d:'#b2326a'},
+{k:'tools',    name:'Инструменты', ico:'🧰',c:'#8a8f9c',s:'#e6e8ee',d:'#4a4f5c'},
+{k:'clothes',  name:'Одежда',      ico:'👕',c:'#c07af0',s:'#f0e2ff',d:'#7a3fb0'},
+{k:'clean',    name:'Уборка',      ico:'🧽',c:'#34b8c9',s:'#d8f3f7',d:'#1d7f8c'},
+{k:'actions',  name:'Действия',    ico:'🧹',c:'#3fbf6f',s:'#dcf7e5',d:'#1f7a40'},
+{k:'states',   name:'Состояния',   ico:'✨',c:'#f0a030',s:'#fff0cf',d:'#94600a'}
+];
+const DATA={
+rooms:`
+客厅|kè tīng|гостиная|🛋️
+卧室|wò shì|спальня|🛏️
+厨房|chú fáng|кухня|🍳
+浴室|yù shì|ванная|🛁
+卫生间|wèi shēng jiān|санузел|🚽
+厕所|cè suǒ|туалет|🚽
+书房|shū fáng|кабинет|📚
+儿童房|ér tóng fáng|детская|🧸
+阳台|yáng tái|балкон|🌇
+走廊|zǒu láng|коридор|🚶
+玄关|xuán guān|прихожая|👞
+储藏室|chǔ cáng shì|кладовка|📦
+地下室|dì xià shì|подвал|🕯️
+阁楼|gé lóu|чердак|🏚️
+车库|chē kù|гараж|🚗
+院子|yuàn zi|двор|🌳
+花园|huā yuán|сад|🌷
+露台|lù tái|терраса|🌤️
+门厅|mén tīng|холл|🏠
+楼梯|lóu tī|лестница|🪜
+窗户|chuāng hu|окно|🪟
+门|mén|дверь|🚪
+墙|qiáng|стена|🧱
+地板|dì bǎn|пол|🪵
+天花板|tiān huā bǎn|потолок|⬜
+屋顶|wū dǐng|крыша|🏠
+角落|jiǎo luò|угол|📐
+壁橱|bì chú|встроенный шкаф|🗄️
+暖气|nuǎn qì|батарея|🔥
+房间|fáng jiān|комната|🚪
+房子|fáng zi|дом|🏡
+公寓|gōng yù|квартира|🏢
+客房|kè fáng|гостевая комната|🛏️
+主卧|zhǔ wò|спальня хозяев|👑
+餐厅|cān tīng|столовая|🍽️
+更衣室|gēng yī shì|гардеробная|👗
+洗衣房|xǐ yī fáng|прачечная|🧺
+工作室|gōng zuò shì|мастерская|🛠️
+健身房|jiàn shēn fáng|спортзал|🏋️
+游戏室|yóu xì shì|игровая|🎮
+影音室|yǐng yīn shì|кинозал|🎬
+茶室|chá shì|чайная|🍵
+温室|wēn shì|оранжерея|🌿
+入口|rù kǒu|вход|🚪
+出口|chū kǒu|выход|🚪
+窗台|chuāng tái|подоконник|🪴
+门槛|mén kǎn|порог|🧱
+阳光房|yáng guāng fáng|веранда|🌞
+隔断|gé duàn|перегородка|🧱
+地窖|dì jiào|погреб|🥫
+车位|chē wèi|парковка|🅿️
+篱笆|lí ba|забор|🌾
+大门|dà mén|входная дверь|🚪
+台阶|tái jiē|ступеньки|🪜
+空间|kōng jiān|пространство|📐
+天井|tiān jǐng|внутренний двор|🌤️
+凉台|liáng tái|лоджия|🌬️
+壁炉|bì lú|камин|🔥
+烟囱|yān cōng|дымоход|🏭
+门廊|mén láng|крыльцо|🏠
+楼道|lóu dào|лестничная клетка|🪜
+电梯|diàn tī|лифт|🛗
+过道|guò dào|проход|🚶
+卧房|wò fáng|спальня (разг.)|🛏️
+起居室|qǐ jū shì|гостиная (общ.)|🛋️
+小屋|xiǎo wū|хижина|🛖
+木屋|mù wū|деревянный дом|🪵
+别墅|bié shù|вилла|🏡
+平房|píng fáng|одноэтажный дом|🏠
+楼房|lóu fáng|многоэтажный дом|🏢
+楼层|lóu céng|этаж|🔢
+门框|mén kuàng|дверной косяк|🚪
+窗框|chuāng kuàng|оконная рама|🪟
+屋檐|wū yán|карниз крыши|🏠
+墙角|qiáng jiǎo|угол у стены|📐
+天窗|tiān chuāng|мансардное окно|🪟
+百叶窗|bǎi yè chuāng|жалюзи|🪟
+护栏|hù lán|перила|🪜
+地漏|dì lòu|сливной трап|🕳️
+楼上|lóu shàng|второй этаж|🔼
+楼下|lóu xià|первый этаж|🔽
+隔壁|gé bì|соседняя комната|🚪
+对面|duì miàn|напротив|📍
+中间|zhōng jiān|посередине|🎯
+里面|lǐ miàn|внутри|📥
+外面|wài miàn|снаружи|📤
+旁边|páng biān|рядом|📍
+屋里|wū lǐ|в доме|🏠
+屋外|wū wài|снаружи дома|🌳
+露天|lù tiān|под открытым небом|🌞
+室内|shì nèi|в помещении|🏠
+室外|shì wài|на улице|🌳
+空房|kōng fáng|пустая комната|🚪
+单间|dān jiān|однокомнатная|🛏️
+两居室|liǎng jū shì|двухкомнатная квартира|🏘️
+三居室|sān jū shì|трёхкомнатная квартира|🏘️
+洗手间|xǐ shǒu jiān|туалет (разг.)|🚻
+盥洗室|guàn xǐ shì|умывальная|🪥
+寝室|qǐn shì|спальня (общ.)|🛏️
+书屋|shū wū|читальня|📖
+`,
+furniture:`
+沙发|shā fā|диван|🛋️
+扶手椅|fú shǒu yǐ|кресло|💺
+茶几|chá jī|журнальный столик|☕
+电视柜|diàn shì guì|тумба под ТВ|📺
+书架|shū jià|книжный стеллаж|📚
+床|chuáng|кровать|🛏️
+床垫|chuáng diàn|матрас|🛌
+床头柜|chuáng tóu guì|прикроватная тумба|🕯️
+衣柜|yī guì|шкаф для одежды|👚
+抽屉柜|chōu tì guì|комод|🗃️
+梳妆台|shū zhuāng tái|туалетный столик|💄
+镜子|jìng zi|зеркало|🪞
+餐桌|cān zhuō|обеденный стол|🍽️
+餐椅|cān yǐ|стул|🪑
+吧台|bā tái|барная стойка|🍸
+凳子|dèng zi|табурет|🪑
+长椅|cháng yǐ|скамья|🪑
+摇椅|yáo yǐ|кресло-качалка|🛝
+躺椅|tǎng yǐ|шезлонг|🏖️
+懒人沙发|lǎn rén shā fā|кресло-мешок|🫘
+办公桌|bàn gōng zhuō|письменный стол|🖥️
+书桌|shū zhuō|рабочий стол|📝
+椅子|yǐ zi|стул|🪑
+柜子|guì zi|шкаф|🗄️
+储物柜|chǔ wù guì|стеллаж|📦
+鞋柜|xié guì|обувница|👟
+衣帽架|yī mào jià|вешалка|🧥
+置物架|zhì wù jià|полка|🪴
+边桌|biān zhuō|приставной столик|🪵
+屏风|píng fēng|ширма|🎐
+床架|chuáng jià|каркас кровати|🛏️
+沙发床|shā fā chuáng|диван кровать|🛋️
+双人床|shuāng rén chuáng|двуспальная кровать|🛏️
+单人床|dān rén chuáng|односпальная кровать|🛌
+上下铺|shàng xià pù|двухъярусная кровать|🪜
+婴儿床|yīng ér chuáng|детская кроватка|🍼
+花架|huā jià|цветочная стойка|🌸
+烛台|zhú tái|подсвечник|🕯️
+小柜|xiǎo guì|тумбочка|🗄️
+高脚凳|gāo jiǎo dèng|барный стул|🪑
+沙发椅|shā fā yǐ|кресло-диван|🛋️
+矮桌|ǎi zhuō|низкий столик|🪵
+折叠桌|zhé dié zhuō|складной стол|🪵
+餐边柜|cān biān guì|буфет|🍷
+酒柜|jiǔ guì|винный шкаф|🍷
+玄关柜|xuán guān guì|консоль в прихожей|👞
+行李架|xíng lǐ jià|багажная полка|🧳
+地柜|dì guì|напольный шкаф|🗄️
+墙柜|qiáng guì|навесной шкаф|🧱
+脚凳|jiǎo dèng|пуф|🟤
+书椅|shū yǐ|стул для письма|📖
+梯凳|tī dèng|стремянка|🪜
+挂钩|guà gōu|крючок|🪝
+隔板|gé bǎn|полка-перегородка|🪵
+抽屉|chōu tì|ящик|🗃️
+柜门|guì mén|дверца шкафа|🚪
+把手|bǎ shou|ручка|🔘
+铰链|jiǎo liàn|петля|🔩
+床头板|chuáng tóu bǎn|изголовье|🛏️
+沙发组合|shā fā zǔ hé|диванный гарнитур|🛋️
+转角沙发|zhuǎn jiǎo shā fā|угловой диван|🛋️
+单人沙发|dān rén shā fā|одноместный диван|💺
+双人沙发|shuāng rén shā fā|двухместный диван|🛋️
+三人沙发|sān rén shā fā|трёхместный диван|🛋️
+坐墩|zuò dūn|пуфик|🟤
+圆桌|yuán zhuō|круглый стол|⭕
+方桌|fāng zhuō|квадратный стол|🟦
+茶桌|chá zhuō|чайный столик|🍵
+玻璃桌|bō li zhuō|стеклянный стол|🪟
+大理石桌|dà lǐ shí zhuō|мраморный стол|🪨
+床尾凳|chuáng wěi dèng|банкетка в ногах кровати|🛏️
+穿衣镜|chuān yī jìng|напольное зеркало|🪞
+落地镜|luò dì jìng|зеркало в полный рост|🪞
+化妆镜|huà zhuāng jìng|зеркало для макияжа|💄
+挂柜|guà guì|подвесной шкаф|🧱
+书柜|shū guì|книжный шкаф|📚
+展示柜|zhǎn shì guì|витрина|🏺
+玻璃柜|bō li guì|стеклянный шкаф|🪟
+斗柜|dǒu guì|комод|🗃️
+五斗柜|wǔ dǒu guì|высокий комод|🗃️
+衣箱|yī xiāng|сундук|🧳
+木箱|mù xiāng|деревянный ящик|📦
+收纳柜|shōu nà guì|шкаф-органайзер|📦
+鞋架|xié jià|полка для обуви|👟
+鞋凳|xié dèng|банкетка для обуви|🪑
+晾衣架|liàng yī jià|сушилка для белья|🧺
+角柜|jiǎo guì|угловой шкаф|📐
+推拉门柜|tuī lā mén guì|шкаф-купе|🚪
+衣橱|yī chú|гардероб|👚
+吊床|diào chuáng|гамак|🛖
+折叠床|zhé dié chuáng|раскладушка|🛏️
+蒲团|pú tuán|татами-подушка|🧘
+榻榻米|tà tà mǐ|татами|🟫
+餐边桌|cān biān zhuō|сервировочный столик|🍽️
+写字台|xiě zì tái|письменный стол|📝
+花台|huā tái|цветочная тумба|🌸
+沙发凳|shā fā dèng|банкетка|🪑
+床边桌|chuáng biān zhuō|прикроватный столик|🕯️
+收纳箱|shōu nà xiāng|контейнер для хранения|📦
+茶几柜|chá jī guì|тумба-журнальный столик|🗄️
+电脑桌|diàn nǎo zhuō|компьютерный стол|💻
+游戏椅|yóu xì yǐ|игровое кресло|🎮
+按摩椅|àn mó yǐ|массажное кресло|💆
+床垫架|chuáng diàn jià|основание под матрас|🛏️
+儿童桌|ér tóng zhuō|детский стол|🧸
+儿童椅|ér tóng yǐ|детский стульчик|🪑
+宝宝椅|bǎo bao yǐ|стульчик для кормления|👶
+衣柜门|yī guì mén|дверца шкафа|🚪
+床靠|chuáng kào|спинка кровати|🛏️
+吊柜|diào guì|подвесной шкаф|🗄️
+书报架|shū bào jià|газетница|📰
+杂物架|zá wù jià|стеллаж для мелочей|📦
+墙架|qiáng jià|настенная полка|🧱
+桌腿|zhuō tuǐ|ножка стола|🪵
+椅背|yǐ bèi|спинка стула|🪑
+椅垫|yǐ diàn|сиденье стула|🪑
+沙发腿|shā fā tuǐ|ножка дивана|🛋️
+抽屉滑轨|chōu tì huá guǐ|направляющие ящика|🔩
+柜脚|guì jiǎo|ножка шкафа|🗄️
+镜台|jìng tái|туалетное зеркало|🪞
+梳妆凳|shū zhuāng dèng|банкетка к туалетному столику|💄
+储藏柜|chǔ cáng guì|кладовый шкаф|📦
+木椅|mù yǐ|деревянный стул|🪵
+皮沙发|pí shā fā|кожаный диван|🛋️
+布沙发|bù shā fā|тканевый диван|🛋️
+藤椅|téng yǐ|плетёное кресло|🧺
+竹椅|zhú yǐ|бамбуковый стул|🎋
+铁床|tiě chuáng|металлическая кровать|🛏️
+木床|mù chuáng|деревянная кровать|🛏️
+衣帽柜|yī mào guì|шкаф-гардероб|🧥
+`,
+tech:`
+电视|diàn shì|телевизор|📺
+空调|kōng tiáo|кондиционер|❄️
+风扇|fēng shàn|вентилятор|🌀
+加湿器|jiā shī qì|увлажнитель|💧
+除湿机|chú shī jī|осушитель|💨
+吸尘器|xī chén qì|пылесос|🧹
+音响|yīn xiǎng|колонка|🔊
+耳机|ěr jī|наушники|🎧
+遥控器|yáo kòng qì|пульт|🎮
+游戏机|yóu xì jī|игровая приставка|🎮
+电脑|diàn nǎo|компьютер|💻
+笔记本|bǐ jì běn|ноутбук|💻
+路由器|lù yóu qì|роутер|📶
+台式机|tái shì jī|системный блок|🖥️
+投影仪|tóu yǐng yí|проектор|📽️
+灯泡|dēng pào|лампочка|💡
+插座|chā zuò|розетка|🔌
+开关|kāi guān|выключатель|🔘
+充电器|chōng diàn qì|зарядка|🔋
+手机|shǒu jī|телефон|📱
+吹风机|chuī fēng jī|фен|💨
+体重秤|tǐ zhòng chèng|весы|🧍
+花洒|huā sǎ|душевая лейка|🚿
+热水器|rè shuǐ qì|водонагреватель|🚿
+暖风机|nuǎn fēng jī|обогреватель|🔥
+电暖器|diàn nuǎn qì|электрообогреватель|🔥
+净化器|jìng huà qì|очиститель воздуха|🌬️
+洗衣机|xǐ yī jī|стиральная машина|🧺
+烘干机|hōng gān jī|сушильная машина|🌀
+扫地机器人|sǎo dì jī qì rén|робот-пылесос|🤖
+电视机|diàn shì jī|телевизор (полн.)|📺
+显示器|xiǎn shì qì|монитор|🖥️
+键盘|jiàn pán|клавиатура|⌨️
+鼠标|shǔ biāo|мышь|🖱️
+摄像头|shè xiàng tóu|веб-камера|📷
+平板|píng bǎn|планшет|📱
+智能音箱|zhì néng yīn xiāng|умная колонка|🔊
+电视盒子|diàn shì hé zi|ТВ-приставка|📺
+数据线|shù jù xiàn|кабель|🔌
+延长线|yán cháng xiàn|удлинитель|🔌
+电池|diàn chí|батарейка|🔋
+台灯|tái dēng|настольная лампа|💡
+吊灯|diào dēng|люстра|💡
+落地灯|luò dì dēng|торшер|🪔
+壁灯|bì dēng|бра|💡
+灯管|dēng guǎn|лампа дневного света|💡
+感应灯|gǎn yìng dēng|датчик света|💡
+冰箱|bīng xiāng|холодильник|🧊
+微波炉|wēi bō lú|микроволновка|🔥
+烤箱|kǎo xiāng|духовка|🍞
+电饭锅|diàn fàn guō|рисоварка|🍚
+搅拌机|jiǎo bàn jī|блендер|🥤
+咖啡机|kā fēi jī|кофемашина|☕
+水壶|shuǐ hú|электрочайник|🫖
+煤气灶|méi qì zào|газовая плита|🔥
+抽油烟机|chōu yóu yān jī|вытяжка|💨
+门铃|mén líng|дверной звонок|🔔
+监控摄像头|jiān kòng shè xiàng tóu|камера наблюдения|📹
+门禁|mén jìn|домофон|🚪
+烟雾报警器|yān wù bào jǐng qì|датчик дыма|🚨
+报警器|bào jǐng qì|сигнализация|🚨
+落地扇|luò dì shàn|напольный вентилятор|🌀
+吊扇|diào shàn|потолочный вентилятор|🌀
+恒温器|héng wēn qì|термостат|🌡️
+温控器|wēn kòng qì|терморегулятор|🌡️
+电话|diàn huà|стационарный телефон|☎️
+座机|zuò jī|стационарный телефон|☎️
+收音机|shōu yīn jī|радиоприёмник|📻
+录音机|lù yīn jī|магнитофон|📼
+相机|xiàng jī|фотоаппарат|📷
+打印机|dǎ yìn jī|принтер|🖨️
+扫描仪|sǎo miáo yí|сканер|🖨️
+蓝牙音箱|lán yá yīn xiāng|портативная колонка|🔊
+游戏手柄|yóu xì shǒu bǐng|геймпад|🎮
+话筒|huà tǒng|микрофон|🎤
+空气炸锅|kōng qì zhá guō|аэрогриль|🍟
+豆浆机|dòu jiāng jī|машина для соевого молока|🥛
+电热毯|diàn rè tǎn|электроодеяло|🛏️
+过滤器|guò lǜ qì|фильтр для воды|🚰
+净水器|jìng shuǐ qì|водоочиститель|🚰
+智能锁|zhì néng suǒ|умный замок|🔐
+智能灯|zhì néng dēng|умная лампа|💡
+充电宝|chōng diàn bǎo|повербанк|🔋
+U盘|U pán|флешка|💾
+硬盘|yìng pán|жёсткий диск|💾
+光盘|guāng pán|диск|💿
+DVD机|DVD jī|DVD-проигрыватель|📀
+冰柜|bīng guì|морозильник|❄️
+饮水机|yǐn shuǐ jī|диспенсер для воды|💧
+加热器|jiā rè qì|нагреватель|🔥
+取暖器|qǔ nuǎn qì|обогреватель|🔥
+挂烫机|guà tàng jī|отпариватель|👔
+电动牙刷|diàn dòng yá shuā|электрическая зубная щётка|🪥
+剃须机|tì xū jī|электробритва|🪒
+电子秤|diàn zi chèng|кухонные весы|⚖️
+血压计|xuè yā jì|тонометр|🩺
+按摩器|àn mó qì|массажёр|💆
+美容仪|měi róng yí|аппарат для лица|💆
+夜灯|yè dēng|ночник|🌙
+鼠标垫|shǔ biāo diàn|коврик для мыши|🖱️
+`,
+textile:`
+地毯|dì tǎn|ковёр|🟫
+窗帘|chuāng lián|шторы|🪟
+纱帘|shā lián|тюль|🌫️
+窗帘杆|chuāng lián gān|карниз|🎋
+枕头|zhěn tou|подушка|🛌
+抱枕|bào zhěn|декоративная подушка|🧸
+被子|bèi zi|одеяло|🛏️
+床单|chuáng dān|простыня|🛏️
+被套|bèi tào|пододеяльник|🛌
+毛毯|máo tǎn|плед|🧶
+桌布|zhuō bù|скатерть|🍽️
+餐巾|cān jīn|салфетка|🧻
+靠垫|kào diàn|подушка-валик|🛋️
+沙发套|shā fā tào|чехол на диван|🛋️
+挂毯|guà tǎn|гобелен|🖼️
+窗纱|chuāng shā|москитная сетка|🪟
+床帘|chuáng lián|полог|🛏️
+毛巾|máo jīn|полотенце|🧻
+浴巾|yù jīn|банное полотенце|🛁
+拖鞋|tuō xié|тапочки|🥿
+垫子|diàn zi|подушка-сиденье|🟠
+坐垫|zuò diàn|сиденье-подушка|🪑
+门帘|mén lián|дверная занавеска|🚪
+门垫|mén diàn|коврик у двери|🟫
+地垫|dì diàn|коврик|🟫
+床罩|chuáng zhào|покрывало|🛏️
+床裙|chuáng qún|кроватная юбка|🛏️
+被芯|bèi xīn|наполнитель одеяла|🛏️
+羽绒被|yǔ róng bèi|пуховое одеяло|🪶
+棉被|mián bèi|ватное одеяло|🛏️
+薄被|báo bèi|тонкое одеяло|🛏️
+蚕丝被|cán sī bèi|шёлковое одеяло|🐛
+枕套|zhěn tào|наволочка|🛌
+枕芯|zhěn xīn|подушка-наполнитель|🛌
+床垫套|chuáng diàn tào|наматрасник|🛏️
+地毯垫|dì tǎn diàn|подложка под ковёр|🟫
+餐垫|cān diàn|салфетка под тарелку|🍽️
+台布|tái bù|настольная скатерть|🍽️
+桌旗|zhuō qí|дорожка на стол|🍽️
+窗帘扣|chuāng lián kòu|крючки для штор|🪝
+百叶帘|bǎi yè lián|жалюзи|🪟
+卷帘|juǎn lián|рулонная штора|🪟
+遮光帘|zhē guāng lián|затемняющая штора|🌑
+浴帘|yù lián|шторка для ванной|🛁
+浴袍|yù páo|халат|🥋
+毛巾被|máo jīn bèi|махровое покрывало|🧶
+针织毯|zhēn zhī tǎn|вязаный плед|🧶
+地席|dì xí|циновка|🟫
+草席|cǎo xí|соломенная циновка|🌾
+凉席|liáng xí|прохладная циновка|🛏️
+靠枕|kào zhěn|подушка на спинку|🛋️
+蚊帐|wén zhàng|москитная сетка над кроватью|🦟
+瑜伽垫|yú jiā diàn|коврик для йоги|🧘
+床品|chuáng pǐn|постельное бельё|🛏️
+麻布|má bù|льняная ткань|🧵
+丝绸|sī chóu|шёлк|🧵
+棉布|mián bù|хлопок|🧵
+羊毛毯|yáng máo tǎn|шерстяной плед|🐑
+椅套|yǐ tào|чехол на стул|🪑
+餐椅垫|cān yǐ diàn|подушка на стул|🪑
+落地帘|luò dì lián|портьера|🪟
+帷幔|wéi màn|драпировка|🪟
+绣花布|xiù huā bù|вышитая ткань|🌸
+蕾丝|lěi sī|кружево|🤍
+抱毯|bào tǎn|плед для колен|🧶
+睡袋|shuì dài|спальный мешок|🏕️
+床笠|chuáng lì|натяжная простыня|🛏️
+绒毯|róng tǎn|флисовый плед|🧶
+擦脚垫|cā jiǎo diàn|коврик для ног|🦶
+洗脸巾|xǐ liǎn jīn|полотенце для лица|🧻
+`,
+decor:`
+相框|xiàng kuàng|рамка для фото|🖼️
+画|huà|картина|🎨
+挂钟|guà zhōng|настенные часы|🕰️
+花瓶|huā píng|ваза|🏺
+花|huā|цветок|🌸
+盆栽|pén zāi|комнатное растение|🪴
+蜡烛|là zhú|свеча|🕯️
+香薰|xiāng xūn|аромадиффузор|🌿
+烟灰缸|yān huī gāng|пепельница|🚬
+摆件|bǎi jiàn|статуэтка|🗿
+书|shū|книга|📖
+杂志|zá zhì|журнал|📰
+报纸|bào zhǐ|газета|🗞️
+地图|dì tú|карта|🗺️
+玩具|wán jù|игрушка|🧸
+积木|jī mù|кубики|🧱
+娃娃|wá wa|кукла|🪆
+垃圾篓|lā jī lǒu|корзина для мусора|🗑️
+纸巾盒|zhǐ jīn hé|коробка для салфеток|🧻
+收纳盒|shōu nà hé|органайзер|📦
+篮子|lán zi|корзина|🧺
+箱子|xiāng zi|коробка|📦
+行李箱|xíng lǐ xiāng|чемодан|🧳
+相册|xiàng cè|фотоальбом|📔
+钥匙|yào shi|ключ|🔑
+锁|suǒ|замок|🔒
+镜框|jìng kuàng|рама для зеркала|🪞
+壁纸|bì zhǐ|обои|🧱
+灯罩|dēng zhào|абажур|🪔
+衣架|yī jià|плечики|👔
+墙贴|qiáng tiē|настенная наклейка|⭐
+挂画|guà huà|картина на стену|🖼️
+地球仪|dì qiú yí|глобус|🌍
+音乐盒|yīn yuè hé|музыкальная шкатулка|🎶
+首饰盒|shǒu shì hé|шкатулка для украшений|💍
+风铃|fēng líng|ветряной колокольчик|🎐
+风景画|fēng jǐng huà|пейзаж|🏞️
+雕塑|diāo sù|скульптура|🗿
+水晶|shuǐ jīng|кристалл|💎
+鱼缸|yú gāng|аквариум|🐠
+鸟笼|niǎo lóng|клетка для птицы|🐦
+宠物窝|chǒng wù wō|лежанка для питомца|🐾
+猫抓板|māo zhuā bǎn|когтеточка|🐱
+木雕|mù diāo|деревянная резьба|🪵
+挂饰|guà shì|подвесной декор|✨
+干花|gān huā|сухоцветы|🌾
+花环|huā huán|венок|🌼
+花盆|huā pén|цветочный горшок|🪴
+相片|xiàng piàn|фотография|📷
+明信片|míng xìn piàn|открытка|💌
+信封|xìn fēng|конверт|✉️
+日历|rì lì|календарь|📅
+台历|tái lì|настольный календарь|📅
+笔筒|bǐ tǒng|стаканчик для ручек|✏️
+地灯|dì dēng|подсветка пола|💡
+装饰灯|zhuāng shì dēng|декоративная лампа|💡
+霓虹灯|ní hóng dēng|неоновая вывеска|✨
+画框|huà kuàng|рама для картины|🖼️
+花器|huā qì|вазон|🏺
+瓷器|cí qì|фарфор|🏺
+陶罐|táo guàn|глиняный горшок|🏺
+木盒|mù hé|деревянная шкатулка|📦
+铁盒|tiě hé|жестяная коробка|📦
+塑料盒|sù liào hé|пластиковый контейнер|📦
+布袋|bù dài|тканевый мешок|👜
+编织篮|biān zhī lán|плетёная корзина|🧺
+竹篮|zhú lán|бамбуковая корзина|🎋
+帘子|lián zi|занавеска|🪟
+窗花|chuāng huā|оконная наклейка|🪟
+春联|chūn lián|новогодние надписи|🧧
+灯笼|dēng long|фонарь|🏮
+中国结|zhōng guó jié|китайский узел|🪢
+年画|nián huà|новогодняя картина|🧧
+扇子|shàn zi|веер|🪭
+照片墙|zhào piàn qiáng|фотостена|🖼️
+留声机|liú shēng jī|граммофон|📻
+唱片|chàng piàn|пластинка|💿
+乐器|yuè qì|музыкальный инструмент|🎸
+吉他|jí tā|гитара|🎸
+钢琴|gāng qín|пианино|🎹
+小提琴|xiǎo tí qín|скрипка|🎻
+鼓|gǔ|барабан|🥁
+手风琴|shǒu fēng qín|аккордеон|🪗
+陀螺|tuó luó|волчок|🪀
+拼图|pīn tú|пазл|🧩
+棋|qí|шахматы|♟️
+扑克|pū kè|карты|🃏
+麻将|má jiàng|маджонг|🀄
+球|qiú|мяч|⚽
+毛绒熊|máo róng xióng|плюшевый мишка|🧸
+`,
+tools:`
+剪刀|jiǎn dāo|ножницы|✂️
+胶水|jiāo shuǐ|клей|🧴
+胶带|jiāo dài|скотч|📎
+订书机|dìng shū jī|степлер|📎
+螺丝刀|luó sī dāo|отвёртка|🪛
+锤子|chuí zi|молоток|🔨
+钉子|dīng zi|гвоздь|📌
+螺丝|luó sī|винт|🔩
+扳手|bān shǒu|гаечный ключ|🔧
+卷尺|juǎn chǐ|рулетка|📏
+尺子|chǐ zi|линейка|📏
+电钻|diàn zuàn|дрель|🔩
+梯子|tī zi|лестница|🪜
+工具箱|gōng jù xiāng|ящик для инструментов|🧰
+手电筒|shǒu diàn tǒng|фонарик|🔦
+水平仪|shuǐ píng yí|уровень|📐
+砂纸|shā zhǐ|наждачка|🪵
+刷子|shuā zi|кисть|🖌️
+油漆|yóu qī|краска|🎨
+抹刀|mǒ dāo|шпатель|🔪
+针|zhēn|иголка|🪡
+线|xiàn|нитки|🧵
+纽扣|niǔ kòu|пуговица|🔘
+拉链|lā liàn|молния|🤐
+顶针|dǐng zhēn|наперсток|🪡
+缝纫机|féng rèn jī|швейная машина|🧵
+熨衣板|yùn yī bǎn|гладильная доска|🧺
+订书针|dìng shū zhēn|скобы|📎
+气球|qì qiú|воздушный шарик|🎈
+磁铁|cí tiě|магнит|🧲
+电线|diàn xiàn|провод|🔌
+插头|chā tóu|вилка|🔌
+保险丝|bǎo xiǎn sī|предохранитель|⚡
+电工胶布|diàn gōng jiāo bù|изолента|🧷
+膨胀螺栓|péng zhàng luó shuān|дюбель|🔩
+钳子|qián zi|плоскогубцы|🔧
+锯子|jù zi|пила|🪚
+刨子|bào zi|рубанок|🪵
+卷笔刀|juǎn bǐ dāo|точилка|✏️
+铅笔|qiān bǐ|карандаш|✏️
+钢笔|gāng bǐ|ручка|🖊️
+橡皮|xiàng pí|ластик|✏️
+便签|biàn qiān|стикеры|📝
+文件夹|wén jiàn jiā|папка|📁
+图钉|tú dìng|кнопка-гвоздик|📌
+回形针|huí xíng zhēn|скрепка|📎
+晾衣绳|liàng yī shéng|верёвка для белья|🧺
+晾衣夹|liàng yī jiā|прищепка|🧷
+美工刀|měi gōng dāo|канцелярский нож|🔪
+美纹纸|měi wén zhǐ|малярная лента|🎨
+螺母|luó mǔ|гайка|🔩
+垫圈|diàn quān|шайба|🔩
+门闩|mén shuān|засов|🚪
+插销|chā xiāo|задвижка|🔒
+钢丝|gāng sī|проволока|🔩
+绳子|shéng zi|верёвка|🪢
+细绳|xì shéng|бечёвка|🪢
+尼龙扎带|ní lóng zhā dài|стяжка|🔗
+吸盘|xī pán|присоска|🧲
+双面胶|shuāng miàn jiāo|двусторонний скотч|📎
+密封条|mì fēng tiáo|уплотнитель|🚪
+防水胶|fáng shuǐ jiāo|герметик|🧴
+玻璃胶|bō li jiāo|силиконовый герметик|🧴
+腻子|nì zi|шпаклёвка|🎨
+石膏|shí gāo|гипс|🪨
+水泥|shuǐ ní|цемент|🪨
+瓷砖|cí zhuān|плитка|🟫
+墙纸刀|qiáng zhǐ dāo|нож для обоев|🔪
+滚筒|gǔn tǒng|валик|🎨
+调色盘|tiáo sè pán|палитра|🎨
+画笔|huà bǐ|кисть для рисования|🖌️
+颜料|yán liào|краски|🎨
+画板|huà bǎn|мольберт|🎨
+直角尺|zhí jiǎo chǐ|угольник|📐
+水管|shuǐ guǎn|шланг|🚰
+管道|guǎn dào|трубы|🚰
+阀门|fá mén|вентиль|🚰
+插板|chā bǎn|сетевой фильтр|🔌
+胶枪|jiāo qiāng|клеевой пистолет|🔫
+螺丝钉|luó sī dīng|саморез|🔩
+`,
+clothes:`
+衣服|yī fu|одежда|👕
+裤子|kù zi|брюки|👖
+裙子|qún zi|юбка|👗
+衬衫|chèn shān|рубашка|👔
+T恤|T xù|футболка|👕
+毛衣|máo yī|свитер|🧶
+外套|wài tào|куртка|🧥
+大衣|dà yī|пальто|🧥
+睡衣|shuì yī|пижама|🩳
+袜子|wà zi|носки|🧦
+内衣|nèi yī|нижнее бельё|🩲
+帽子|mào zi|шапка|🧢
+手套|shǒu tào|перчатки|🧤
+围巾|wéi jīn|шарф|🧣
+领带|lǐng dài|галстук|👔
+皮带|pí dài|ремень|🪢
+鞋子|xié zi|обувь|👟
+靴子|xuē zi|сапоги|👢
+凉鞋|liáng xié|сандалии|🩴
+运动鞋|yùn dòng xié|кроссовки|👟
+西装|xī zhuāng|костюм|🤵
+连衣裙|lián yī qún|платье|👗
+短裤|duǎn kù|шорты|🩳
+牛仔裤|niú zǎi kù|джинсы|👖
+雨衣|yǔ yī|плащ|🌧️
+口袋|kǒu dai|карман|👜
+熨斗|yùn dǒu|утюг|🧺
+裤架|kù jià|вешалка для брюк|👖
+领结|lǐng jié|бабочка|🎀
+发带|fà dài|повязка|🎀
+耳环|ěr huán|серьги|💎
+项链|xiàng liàn|ожерелье|📿
+戒指|jiè zhi|кольцо|💍
+手表|shǒu biǎo|часы|⌚
+眼镜|yǎn jìng|очки|👓
+包|bāo|сумка|👜
+背包|bèi bāo|рюкзак|🎒
+钱包|qián bāo|кошелёк|👛
+手提包|shǒu tí bāo|сумочка|👜
+雨伞|yǔ sǎn|зонт|☂️
+泳衣|yǒng yī|купальник|👙
+棉袄|mián ǎo|ватная куртка|🧥
+背心|bèi xīn|майка|🎽
+短袖|duǎn xiù|футболка с коротким рукавом|👕
+长袖|cháng xiù|рубашка с длинным рукавом|👕
+夹克|jiā kè|куртка-ветровка|🧥
+卫衣|wèi yī|толстовка|🧥
+马甲|mǎ jia|жилет|🦺
+衬裙|chèn qún|нижняя юбка|👗
+吊带裙|diào dài qún|сарафан|👗
+西裤|xī kù|классические брюки|👖
+休闲裤|xiū xián kù|штаны|👖
+工装裤|gōng zhuāng kù|карго|👖
+打底裤|dǎ dǐ kù|леггинсы|🩲
+袖套|xiù tào|нарукавники|🧤
+围裙|wéi qún|фартук|🥼
+棉拖|mián tuō|домашние тапочки|🥿
+丝袜|sī wà|колготки|🧦
+发夹|fà jiā|заколка|🎀
+头巾|tóu jīn|платок|🧣
+`,
+clean:`
+扫帚|sào zhou|метла|🧹
+拖把|tuō bǎ|швабра|🧹
+簸箕|bò ji|совок|🧹
+水桶|shuǐ tǒng|ведро|🪣
+垃圾袋|lā jī dài|мусорный пакет|🛍️
+清洁剂|qīng jié jì|чистящее средство|🧴
+海绵|hǎi mián|губка|🧽
+百洁布|bǎi jié bù|губка для мытья|🧽
+香皂|xiāng zào|мыло|🧼
+卫生纸|wèi shēng zhǐ|туалетная бумага|🧻
+牙刷|yá shuā|зубная щётка|🪥
+牙膏|yá gāo|зубная паста|🪥
+梳子|shū zi|расчёска|💇
+洗发水|xǐ fà shuǐ|шампунь|🧴
+沐浴露|mù yù lù|гель для душа|🧴
+洗面奶|xǐ miàn nǎi|средство для умывания|🧴
+护肤霜|hù fū shuāng|крем|🧴
+浴缸|yù gāng|ванна|🛁
+马桶|mǎ tǒng|унитаз|🚽
+淋浴间|lín yù jiān|душевая кабина|🚿
+马桶盖|mǎ tǒng gài|крышка унитаза|🚽
+厕纸架|cè zhǐ jià|держатель туалетной бумаги|🧻
+毛巾架|máo jīn jià|полотенцесушитель|🧻
+肥皂盒|féi zào hé|мыльница|🧼
+镜柜|jìng guì|зеркальный шкаф|🪞
+水槽|shuǐ cáo|раковина|🚰
+水龙头|shuǐ lóng tóu|смеситель|🚰
+吸水垫|xī shuǐ diàn|коврик для ванной|🟫
+防滑垫|fáng huá diàn|противоскользящий коврик|🟫
+浴室柜|yù shì guì|тумба для ванной|🚿
+洗衣篮|xǐ yī lán|корзина для белья|🧺
+洗衣袋|xǐ yī dài|мешок для стирки|🧺
+除尘掸|chú chén dǎn|метёлка для пыли|🪶
+抹布|mā bù|тряпка|🧽
+除尘布|chú chén bù|салфетка для пыли|🧽
+消毒液|xiāo dú yè|дезинфицирующее средство|🧴
+漂白剂|piǎo bái jì|отбеливатель|🧴
+玻璃清洁剂|bō li qīng jié jì|средство для стёкол|🪟
+除垢剂|chú gòu jì|средство от накипи|🧴
+地板清洁剂|dì bǎn qīng jié jì|средство для пола|🧴
+空气清新剂|kōng qì qīng xīn jì|освежитель воздуха|🌬️
+除臭剂|chú chòu jì|средство от запаха|👃
+垃圾桶|lā jī tǒng|мусорное ведро|🗑️
+垃圾分类桶|lā jī fēn lèi tǒng|контейнер для сортировки|♻️
+废纸篓|fèi zhǐ lǒu|корзина для бумаги|🗑️
+湿巾|shī jīn|влажные салфетки|🧻
+纸巾|zhǐ jīn|бумажные салфетки|🧻
+卫生巾|wèi shēng jīn|прокладки|🩸
+棉签|mián qiān|ватная палочка|🧷
+创可贴|chuāng kě tiē|пластырь|🩹
+体温计|tǐ wēn jì|термометр|🌡️
+药箱|yào xiāng|аптечка|🧰
+口罩|kǒu zhào|маска|😷
+指甲刀|zhǐ jia dāo|ножницы для ногтей|💅
+剃须刀|tì xū dāo|бритва|🪒
+护手霜|hù shǒu shuāng|крем для рук|🧴
+香水|xiāng shuǐ|духи|🌸
+洗手液|xǐ shǒu yè|жидкое мыло|🧴
+擦手纸|cā shǒu zhǐ|бумажные полотенца|🧻
+毛刷|máo shuā|щётка для унитаза|🧹
+马桶刷|mǎ tǒng shuā|ёршик для унитаза|🧹
+浴球|yù qiú|мочалка|🧽
+洗衣液|xǐ yī yè|гель для стирки|🧴
+洗衣粉|xǐ yī fěn|стиральный порошок|🧴
+柔顺剂|róu shùn jì|кондиционер для белья|🧴
+去渍剂|qù zì jì|пятновыводитель|🧴
+除菌液|chú jūn yè|антибактериальное средство|🦠
+去污粉|qù wū fěn|чистящий порошок|🧴
+洁厕剂|jié cè jì|средство для унитаза|🚽
+洗碗液|xǐ wǎn yè|средство для посуды|🍽️
+洗碗布|xǐ wǎn bù|губка для посуды|🧽
+钢丝球|gāng sī qiú|мочалка-губка|🧽
+清洁手套|qīng jié shǒu tào|резиновые перчатки|🧤
+防护服|fáng hù fú|защитный костюм|🥼
+鞋套|xié tào|бахилы|👟
+消毒纸巾|xiāo dú zhǐ jīn|антисептические салфетки|🧻
+酒精|jiǔ jīng|спирт|🧴
+碘伏|diǎn fú|йод|🩹
+纱布|shā bù|бинт|🩹
+绷带|bēng dài|эластичный бинт|🩹
+退热贴|tuì rè tiē|охлаждающий пластырь|🩹
+止痛药|zhǐ tòng yào|обезболивающее|💊
+感冒药|gǎn mào yào|лекарство от простуды|💊
+维生素|wéi shēng sù|витамины|💊
+眼药水|yǎn yào shuǐ|капли для глаз|👁️
+鼻喷剂|bí pēn jì|спрей для носа|👃
+耳塞|ěr sāi|беруши|👂
+护发素|hù fà sù|кондиционер для волос|🧴
+护发膜|hù fà mó|маска для волос|🧴
+发蜡|fà là|гель для волос|💇
+发圈|fà quān|резинка для волос|💇
+卷发棒|juǎn fà bàng|щипцы для волос|💇
+修眉刀|xiū méi dāo|бритва для бровей|🪒
+镊子|niè zi|пинцет|🧷
+指甲油|zhǐ jia yóu|лак для ногтей|💅
+面膜|miàn mó|маска для лица|🧖
+化妆水|huà zhuāng shuǐ|тоник|🧴
+卸妆液|xiè zhuāng yè|средство для снятия макияжа|🧴
+防晒霜|fáng shài shuāng|солнцезащитный крем|☀️
+润唇膏|rùn chún gāo|бальзам для губ|💄
+`,
+actions:`
+打扫|dǎ sǎo|убирать|🧹
+扫|sǎo|подметать|🧹
+拖地|tuō dì|мыть пол|🧽
+擦灰|cā huī|вытирать пыль|🪶
+吸尘|xī chén|пылесосить|🧹
+洗澡|xǐ zǎo|мыться|🛁
+刷牙|shuā yá|чистить зубы|🪥
+洗脸|xǐ liǎn|умываться|🫧
+洗衣服|xǐ yī fu|стирать одежду|🧺
+晾|liàng|сушить|🧺
+烫衣服|tàng yī fu|гладить|👔
+叠衣服|dié yī fu|складывать одежду|👕
+挂|guà|вешать|🪝
+放好|fàng hǎo|убрать на место|📦
+整理|zhěng lǐ|наводить порядок|🗂️
+收拾|shōu shi|прибирать|📦
+搬|bān|переносить|📦
+搬家|bān jiā|переезжать|🚚
+装修|zhuāng xiū|делать ремонт|🔨
+刷墙|shuā qiáng|красить стены|🎨
+铺|pū|стелить|🛏️
+铺床|pū chuáng|застилать кровать|🛏️
+睡觉|shuì jiào|спать|😴
+起床|qǐ chuáng|вставать|🌅
+坐|zuò|сидеть|🪑
+躺|tǎng|лежать|🛌
+开灯|kāi dēng|включить свет|💡
+关灯|guān dēng|выключить свет|🌑
+开门|kāi mén|открыть дверь|🚪
+关门|guān mén|закрыть дверь|🚪
+开窗|kāi chuāng|открыть окно|🪟
+关窗|guān chuāng|закрыть окно|🪟
+通风|tōng fēng|проветривать|🌬️
+浇花|jiāo huā|поливать цветы|🌷
+摆|bǎi|расставлять|🪴
+看电视|kàn diàn shì|смотреть телевизор|📺
+上网|shàng wǎng|выходить в интернет|🌐
+听音乐|tīng yīn yuè|слушать музыку|🎵
+聊天|liáo tiān|болтать|💬
+招待|zhāo dài|принимать гостей|🥂
+打电话|dǎ diàn huà|звонить|📞
+读书|dú shū|читать книгу|📖
+写字|xiě zì|писать|📝
+画画|huà huà|рисовать|🎨
+玩游戏|wán yóu xì|играть в игры|🎮
+做饭|zuò fàn|готовить|🍳
+看书|kàn shū|читать|📚
+拍照|pāi zhào|фотографировать|📷
+唱歌|chàng gē|петь|🎤
+跳舞|tiào wǔ|танцевать|💃
+锻炼|duàn liàn|заниматься спортом|🏋️
+瑜伽|yú jiā|йога|🧘
+按摩|àn mó|массировать|💆
+午睡|wǔ shuì|дремать днём|😴
+打哈欠|dǎ hā qian|зевать|🥱
+伸懒腰|shēn lǎn yāo|потянуться|🙆
+休息|xiū xi|отдыхать|🛋️
+放松|fàng sōng|расслабляться|😌
+洗手|xǐ shǒu|мыть руки|🧼
+洗碗|xǐ wǎn|мыть посуду|🍽️
+擦桌子|cā zhuō zi|протирать стол|🧽
+擦窗户|cā chuāng hu|мыть окна|🪟
+擦镜子|cā jìng zi|протирать зеркало|🪞
+换床单|huàn chuáng dān|менять постель|🛏️
+换灯泡|huàn dēng pào|менять лампочку|💡
+修理|xiū lǐ|чинить|🔧
+安装|ān zhuāng|устанавливать|🔩
+钉|dìng|прибивать|🔨
+拧|nǐng|закручивать|🔩
+拆|chāi|разбирать|🧰
+搭|dā|развешивать|🧺
+堆|duī|складывать кучей|📦
+扔|rēng|выбрасывать|🗑️
+捡|jiǎn|подбирать|🧹
+倒垃圾|dào lā jī|выносить мусор|🗑️
+分类|fēn lèi|сортировать|♻️
+关机|guān jī|выключить технику|⏻
+开机|kāi jī|включить технику|🔌
+充电|chōng diàn|заряжать|🔋
+插电|chā diàn|включить в розетку|🔌
+拔插头|bá chā tóu|вынуть вилку|🔌
+调温|tiáo wēn|регулировать температуру|🌡️
+调光|tiáo guāng|регулировать свет|💡
+遮光|zhē guāng|затемнять|🌑
+晒太阳|shài tài yang|греться на солнце|☀️
+乘凉|chéng liáng|прохладиться|🌬️
+取暖|qǔ nuǎn|греться|🔥
+除湿|chú shī|осушать|💨
+加湿|jiā shī|увлажнять|💧
+除尘|chú chén|удалять пыль|🧹
+消毒|xiāo dú|дезинфицировать|🧴
+除霉|chú méi|удалять плесень|🦠
+刷地|shuā dì|драить пол|🧽
+扫灰|sǎo huī|смахивать пыль|🪶
+抹桌子|mǒ zhuō zi|протереть стол|🧽
+摆放|bǎi fàng|расставлять|🪴
+搭配|dā pèi|сочетать|🎨
+布置|bù zhì|обставлять|🏠
+装饰|zhuāng shì|украшать|✨
+挪|nuó|двигать|🪑
+推|tuī|толкать|🚪
+拉|lā|тянуть|🚪
+开抽屉|kāi chōu tì|выдвинуть ящик|🗃️
+关抽屉|guān chōu tì|задвинуть ящик|🗃️
+锁门|suǒ mén|запереть дверь|🔒
+敲门|qiāo mén|стучать в дверь|🚪
+按铃|àn líng|звонить в звонок|🔔
+开空调|kāi kōng tiáo|включить кондиционер|❄️
+关空调|guān kōng tiáo|выключить кондиционер|❄️
+冲洗|chōng xǐ|ополоснуть|🚿
+擦干|cā gān|вытереть насухо|🧻
+晾干|liàng gān|высушить|🧺
+熨平|yùn píng|разгладить|👔
+折叠|zhé dié|сложить|📦
+装箱|zhuāng xiāng|упаковать коробки|📦
+拆箱|chāi xiāng|распаковать|📦
+打包|dǎ bāo|упаковывать|🎁
+收起|shōu qǐ|убрать|🗄️
+摊开|tān kāi|расстелить|🛏️
+盖上|gài shàng|накрыть|🫙
+掀开|xiān kāi|откинуть|🛏️
+铺平|pū píng|выровнять|🟫
+挪开|nuó kāi|отодвинуть|🪑
+搬起|bān qǐ|поднять|💪
+放下|fàng xià|опустить|⬇️
+站|zhàn|стоять|🧍
+走|zǒu|ходить|🚶
+跑|pǎo|бегать|🏃
+跳|tiào|прыгать|🤸
+蹲|dūn|присесть|🧎
+趴|pā|лечь ничком|🛌
+翻身|fān shēn|перевернуться|🔄
+靠|kào|прислониться|🛋️
+倚|yǐ|опираться|🪑
+照镜子|zhào jìng zi|смотреться в зеркало|🪞
+梳头|shū tóu|расчёсываться|💇
+吹头发|chuī tóu fa|сушить волосы|💨
+化妆|huà zhuāng|краситься|💄
+换衣服|huàn yī fu|переодеваться|👕
+穿衣服|chuān yī fu|одеваться|👔
+脱衣服|tuō yī fu|раздеваться|👕
+穿鞋|chuān xié|обуваться|👟
+脱鞋|tuō xié|разуваться|👟
+穿拖鞋|chuān tuō xié|надеть тапочки|🥿
+洗头|xǐ tóu|мыть голову|🚿
+冲澡|chōng zǎo|принять душ|🚿
+泡澡|pào zǎo|принимать ванну|🛁
+擦身|cā shēn|вытираться|🧻
+梳理|shū lǐ|причёсывать|💇
+剪指甲|jiǎn zhǐ jia|стричь ногти|💅
+修剪|xiū jiǎn|подстригать|✂️
+清扫|qīng sǎo|подметать начисто|🧹
+清洗|qīng xǐ|мыть|🧽
+冲马桶|chōng mǎ tǒng|смыть унитаз|🚽
+抽水|chōu shuǐ|спустить воду|🚰
+倒水|dào shuǐ|налить воду|🚰
+加水|jiā shuǐ|долить воду|💧
+换水|huàn shuǐ|поменять воду|💧
+擦地|cā dì|протереть пол|🧽
+晾晒|liàng shài|сушить на солнце|☀️
+拍打|pāi dǎ|выбивать (ковёр)|🧹
+抖|dǒu|встряхнуть|🌀
+折|zhé|сложить пополам|📄
+卷|juǎn|свернуть|🌀
+缠|chán|обмотать|🧶
+系|jì|завязать|🎀
+解开|jiě kāi|развязать|🎀
+扣|kòu|застегнуть|🔘
+拉上|lā shàng|застегнуть молнию|🤐
+挂上|guà shàng|повесить|🪝
+取下|qǔ xià|снять|🪝
+拿|ná|взять|🤲
+放|fàng|класть|📥
+借|jiè|одолжить|🤝
+还|huán|вернуть|🔁
+买|mǎi|покупать|🛒
+卖|mài|продавать|💰
+量|liáng|измерять|📏
+称|chēng|взвешивать|⚖️
+设计|shè jì|проектировать|✏️
+`,
+states:`
+整洁|zhěng jié|опрятный|✨
+乱|luàn|беспорядок|🌀
+亮|liàng|светлый|💡
+暗|àn|тёмный|🌑
+暖和|nuǎn huo|тёплый|🔥
+凉快|liáng kuai|прохладный|🌬️
+宽敞|kuān chǎng|просторный|📐
+狭小|xiá xiǎo|тесный|🤏
+安静|ān jìng|тихий|🤫
+吵|chǎo|шумный|📢
+舒服|shū fu|уютный|🛋️
+干燥|gān zào|сухой|🏜️
+潮湿|cháo shī|влажный|💧
+旧|jiù|старый|🕰️
+新|xīn|новый|✨
+漂亮|piào liang|красивый|🌸
+高|gāo|высокий|⬆️
+低|dī|низкий|⬇️
+大|dà|большой|📏
+小|xiǎo|маленький|🔹
+明亮|míng liàng|яркий|☀️
+昏暗|hūn àn|полутёмный|🌘
+空|kōng|пустой|🔳
+满|mǎn|полный|🪣
+脏|zāng|грязный|🦠
+干净|gān jìng|чистый|✨
+软|ruǎn|мягкий|☁️
+硬|yìng|твёрдый|🧱
+滑|huá|скользкий|🧊
+粗糙|cū cāo|шероховатый|🪨
+光滑|guāng huá|гладкий|🪞
+平|píng|ровный|➖
+斜|xié|наклонный|📐
+歪|wāi|кривой|📐
+直|zhí|прямой|📏
+圆|yuán|круглый|⭕
+方|fāng|квадратный|🟦
+长|cháng|длинный|📏
+短|duǎn|короткий|📏
+宽|kuān|широкий|📐
+窄|zhǎi|узкий|📐
+深|shēn|глубокий|🕳️
+浅|qiǎn|мелкий|🫗
+重|zhòng|тяжёлый|🏋️
+轻|qīng|лёгкий|🪶
+热|rè|горячий|🥵
+冷|lěng|холодный|🥶
+温|wēn|тёплый (о воде)|🌡️
+湿|shī|мокрый|💦
+锋利|fēng lì|острый|🔪
+钝|dùn|тупой|🔘
+破|pò|сломанный|💔
+坏|huài|испорченный|🚫
+好|hǎo|исправный|👍
+新鲜|xīn xiān|свежий|🌱
+热闹|rè nao|многолюдно|🎉
+冷清|lěng qīng|безлюдно|🌙
+拥挤|yōng jǐ|тесно|🧍
+空旷|kōng kuàng|просторно и пусто|🌌
+齐|qí|ровно, аккуратно|📏
+歪斜|wāi xié|перекошенный|📐
+亮起|liàng qǐ|загореться|💡
+熄灭|xī miè|погаснуть|🌑
+香|xiāng|ароматный|🌸
+臭|chòu|вонючий|🤢
+嘈杂|cáo zá|шумно|📢
+安全|ān quán|безопасный|🛡️
+危险|wēi xiǎn|опасный|⚠️
+方便|fāng biàn|удобный|👍
+难用|nán yòng|неудобный|😣
+明净|míng jìng|светлый и чистый|✨
+通透|tōng tòu|просторно и светло|☀️
+闷|mèn|душно|🫠
+清爽|qīng shuǎng|свежо|🍃
+阴暗|yīn àn|сумрачный|☁️
+闷热|mèn rè|душно и жарко|🥵
+有序|yǒu xù|упорядоченный|🗂️
+无序|wú xù|беспорядочный|🌀
+结实|jiē shi|прочный|🧱
+脆弱|cuì ruò|хрупкий|🥚
+漏水|lòu shuǐ|протекает|💧
+堵塞|dǔ sè|засорён|🚰
+通畅|tōng chàng|свободно|🚪
+挡住|dǎng zhù|загорожено|🚧
+发霉|fā méi|покрытый плесенью|🦠
+霉味|méi wèi|запах плесени|🍄
+生锈|shēng xiù|ржавый|🟤
+褪色|tuì sè|выцветший|🎨
+稳固|wěn gù|устойчивый|🏗️
+空闲|kòng xián|свободный|🆓
+`
+};
 
-    function unlockAudio() {
-      if (audioUnlocked) return;
-      audioUnlocked = true;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (Ctx) {
-          if (!sharedAudioCtx) sharedAudioCtx = new Ctx();
-          if (sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume();
-        }
-      } catch (e) {}
-      try {
-        const warmup = new SpeechSynthesisUtterance(' ');
-        warmup.volume = 0;
-        warmup.lang = 'zh-CN';
-        window.speechSynthesis.speak(warmup);
-      } catch (e) {}
-      try {
-        const silent = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=');
-        silent.volume = 0;
-        silent.play().catch(() => {});
-      } catch (e) {}
+/* ============ СБОРКА СПИСКА ============ */
+const WORDS=[];
+CATS.forEach((cat,gi)=>{
+  DATA[cat.k].trim().split('\n').forEach(line=>{
+    const [zh,py,ru,em]=line.split('|').map(s=>s.trim());
+    if(zh) WORDS.push({gi,zh,py,ru,em});
+  });
+});
+const seen={};
+WORDS.forEach(w=>{
+  seen[w.zh]=(seen[w.zh]||0)+1;
+  w.id=seen[w.zh]>1?w.zh+'#'+seen[w.zh]:w.zh;
+});
+const BY_ID=Object.fromEntries(WORDS.map(w=>[w.id,w]));
+const PAGES=[];
+CATS.forEach((cat,gi)=>{
+  const list=WORDS.filter(w=>w.gi===gi);
+  for(let i=0;i<list.length;i+=PAGE_SIZE) PAGES.push({gi,words:list.slice(i,i+PAGE_SIZE)});
+});
+
+/* ============ ХРАНЕНИЕ ЗАПИСЕЙ (IndexedDB) ============ */
+const DB_NAME='rooms_rec', STORE='rec';
+let dbp=null;
+function openDb(){
+  if(!dbp) dbp=new Promise((res,rej)=>{
+    const r=indexedDB.open(DB_NAME,1);
+    r.onupgradeneeded=()=>r.result.createObjectStore(STORE);
+    r.onsuccess=()=>res(r.result);
+    r.onerror=()=>rej(r.error);
+  });
+  return dbp;
+}
+async function idbReq(mode,fn){
+  const d=await openDb();
+  return new Promise((res,rej)=>{
+    const t=d.transaction(STORE,mode);
+    const req=fn(t.objectStore(STORE));
+    t.oncomplete=()=>res(req?req.result:undefined);
+    t.onerror=()=>rej(t.error);
+    t.onabort=()=>rej(t.error);
+  });
+}
+const idbPut=(k,v)=>idbReq('readwrite',s=>s.put(v,k));
+const idbDel=k=>idbReq('readwrite',s=>s.delete(k));
+const idbGet=k=>idbReq('readonly',s=>s.get(k));
+const idbKeys=()=>idbReq('readonly',s=>s.getAllKeys());
+const RECS=new Set();
+const hasRec=id=>RECS.has(id);
+idbKeys().then(keys=>{keys.forEach(k=>RECS.add(k)); refresh();}).catch(()=>{});
+
+/* ============ ОЗВУЧКА ============ */
+const HAS_TTS='speechSynthesis' in window;
+let voices=[];
+const loadVoices=()=>{ voices=HAS_TTS?speechSynthesis.getVoices():[]; };
+loadVoices();
+if(HAS_TTS) speechSynthesis.onvoiceschanged=loadVoices;
+function pickVoice(lang){
+  const l=lang.toLowerCase();
+  return voices.find(v=>v.lang.replace('_','-').toLowerCase()===l)
+      || voices.find(v=>v.lang.slice(0,2).toLowerCase()===l.slice(0,2))
+      || null;
+}
+function say(text,lang,rate,onend){
+  if(!HAS_TTS){ if(onend) onend(); return; }
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang=lang; u.rate=rate;
+  const v=pickVoice(lang); if(v) u.voice=v;
+  let done=false;
+  const fin=()=>{ if(!done){ done=true; if(onend) onend(); } };
+  u.onend=fin; u.onerror=fin;
+  speechSynthesis.speak(u);
+}
+
+let timer=null, audioEl=null, audioUrl=null, token=0;
+async function playRecorded(id,done){
+  const blob=await idbGet(id);
+  if(!blob){ done(); return; }
+  if(audioEl) audioEl.pause();
+  if(audioUrl) URL.revokeObjectURL(audioUrl);
+  audioUrl=URL.createObjectURL(blob);
+  audioEl=new Audio(audioUrl);
+  audioEl.onended=done;
+  audioEl.onerror=done;
+  audioEl.play().catch(done);
+}
+function playCard(w){
+  const t=++token;
+  clearTimeout(timer);
+  if(HAS_TTS) speechSynthesis.cancel();
+  if(audioEl) audioEl.pause();
+  const done=()=>{ if(t===token) clearSel(); };
+  say(w.zh,'zh-CN',0.7,()=>{
+    if(t!==token) return;
+    timer=setTimeout(()=>{
+      if(t!==token) return;
+      if(hasRec(w.id)) playRecorded(w.id,done);
+      else say(w.ru,'ru-RU',0.85,done);
+    },700);
+  });
+}
+
+/* ============ ВЫДЕЛЕНИЕ ============ */
+let selId=null, selTimer=null;
+function markSel(){
+  document.querySelectorAll('.card,.num').forEach(e=>{
+    e.classList.toggle('sel', selId!==null && e.dataset.id===selId);
+  });
+}
+function clearSel(){
+  clearTimeout(selTimer);
+  selId=null;
+  markSel();
+}
+function select(id){
+  clearTimeout(selTimer);
+  selId=id;
+  markSel();
+  selTimer=setTimeout(clearSel,6000);   // страховка, если озвучка не завершилась
+}
+
+/* ============ ЗАПИСЬ СВОЕГО ГОЛОСА ============ */
+let mr=null, stream=null, chunks=[], recId=null;
+function pickMime(){
+  if(!window.MediaRecorder) return '';
+  return ['audio/mp4','audio/mp4;codecs=mp4a.40.2','audio/webm;codecs=opus','audio/webm']
+    .find(m=>MediaRecorder.isTypeSupported(m))||'';
+}
+async function onNumTap(id){
+  if(recId){
+    const was=recId;
+    await stopRec();
+    if(was===id) return;
+  }
+  if(hasRec(id)){
+    if(confirm('Удалить свою озвучку «'+BY_ID[id].zh+'»?')){
+      await idbDel(id);
+      RECS.delete(id);
+      refresh();
     }
-    document.addEventListener('touchstart', unlockAudio, { once: true, passive: true });
-    document.addEventListener('click', unlockAudio, { once: true });
-
-    function getChineseVoice() {
-      const voices = window.speechSynthesis.getVoices();
-      let voice = voices.find(v => v.lang === 'zh-CN');
-      if (!voice) voice = voices.find(v => v.lang.startsWith('zh'));
-      return voice || null;
-    }
-    function getRussianVoice() {
-      const voices = window.speechSynthesis.getVoices();
-      let voice = voices.find(v => v.lang === 'ru-RU');
-      if (!voice) voice = voices.find(v => v.lang.startsWith('ru'));
-      return voice || null;
-    }
-
-    const STORAGE_PREFIX = 'custom_rec_shop_';
-    const recordedAudios = {};
-
-    function loadSavedRecordings() {
-      cards.forEach(card => {
-        const key = card.dataset.key;
-        if (!key) return;
-        const stored = localStorage.getItem(STORAGE_PREFIX + key);
-        if (stored) recordedAudios[key] = stored;
-      });
-    }
-
-    function createNumberButtons() {
-      cards.forEach((card, idx) => {
-        const key = card.dataset.key;
-        const num = idx + 1;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'rec-num';
-        btn.dataset.key = key;
-        btn.dataset.num = num;
-        btn.textContent = num;
-        btn.title = `Запись для карточки №${num}`;
-        recPanel.appendChild(btn);
-        btn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          handleNumberClick(card, btn);
-        });
-        updateNumberButton(card, btn);
-      });
-    }
-
-    function updateNumberButton(card, btn) {
-      const key = card.dataset.key;
-      const hasRec = !!recordedAudios[key];
-      if (!btn) btn = recPanel.querySelector(`.rec-num[data-key="${key}"]`);
-      if (!btn) return;
-      if (hasRec) {
-        btn.classList.add('has-rec');
-        btn.title = `Запись №${btn.dataset.num} есть. Клик — удалить.`;
-      } else {
-        btn.classList.remove('has-rec');
-        btn.title = `Записать перевод для карточки №${btn.dataset.num}`;
+    return;
+  }
+  startRec(id);
+}
+async function startRec(id){
+  if(!navigator.mediaDevices||!window.MediaRecorder){
+    alert('Запись не поддерживается в этом браузере'); return;
+  }
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+  }catch(e){
+    alert('Нет доступа к микрофону'); return;
+  }
+  const mime=pickMime();
+  chunks=[];
+  mr=new MediaRecorder(stream,mime?{mimeType:mime}:undefined);
+  mr.ondataavailable=e=>{ if(e.data&&e.data.size) chunks.push(e.data); };
+  recId=id;
+  mr.start();
+  refresh();
+  if(navigator.vibrate) navigator.vibrate(10);
+}
+function stopRec(){
+  return new Promise(resolve=>{
+    const rec=mr, id=recId;
+    if(!rec){ resolve(); return; }
+    rec.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      try{
+        const blob=await toWavBlob(new Blob(chunks,{type:rec.mimeType||'audio/webm'}));
+        await idbPut(id,blob);
+        RECS.add(id);
+      }catch(e){
+        alert('Не удалось сохранить запись');
       }
-    }
+      mr=null; stream=null; recId=null; chunks=[];
+      refresh();
+      resolve();
+    };
+    rec.stop();
+  });
+}
+async function toWavBlob(blob){
+  const AC=window.AudioContext||window.webkitAudioContext;
+  const ctx=new AC();
+  const audio=await ctx.decodeAudioData(await blob.arrayBuffer());
+  ctx.close();
+  const ch=audio.numberOfChannels, len=audio.length;
+  const mono=new Float32Array(len);
+  for(let c=0;c<ch;c++){
+    const d=audio.getChannelData(c);
+    for(let i=0;i<len;i++) mono[i]+=d[i]/ch;
+  }
+  const ratio=audio.sampleRate/TARGET_RATE;
+  const outLen=Math.floor(len/ratio);
+  const out=new Float32Array(outLen);
+  let peak=0;
+  for(let i=0;i<outLen;i++){
+    const pos=i*ratio, i0=Math.floor(pos), i1=Math.min(i0+1,len-1), f=pos-i0;
+    const v=mono[i0]*(1-f)+mono[i1]*f;
+    out[i]=v;
+    if(Math.abs(v)>peak) peak=Math.abs(v);
+  }
+  const gain=peak>0?Math.min(0.95/peak,8):1;
+  for(let i=0;i<outLen;i++) out[i]*=gain;
+  return new Blob([encodeWav(out,TARGET_RATE)],{type:'audio/wav'});
+}
+function encodeWav(samples,rate){
+  const n=samples.length, view=new DataView(new ArrayBuffer(44+n*2));
+  const str=(o,s)=>{for(let i=0;i<s.length;i++) view.setUint8(o+i,s.charCodeAt(i));};
+  str(0,'RIFF'); view.setUint32(4,36+n*2,true); str(8,'WAVE');
+  str(12,'fmt '); view.setUint32(16,16,true);
+  view.setUint16(20,1,true); view.setUint16(22,1,true);
+  view.setUint32(24,rate,true); view.setUint32(28,rate*2,true);
+  view.setUint16(32,2,true); view.setUint16(34,16,true);
+  str(36,'data'); view.setUint32(40,n*2,true);
+  for(let i=0;i<n;i++){
+    const s=Math.max(-1,Math.min(1,samples[i]));
+    view.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true);
+  }
+  return view.buffer;
+}
 
-    function updateCardIndicator(card) {
-      const key = card.dataset.key;
-      const indicator = card.querySelector('[data-indicator]');
-      if (!indicator) return;
-      const hasRec = !!recordedAudios[key];
-      if (hasRec) {
-        indicator.classList.add('show');
-        card.classList.add('has-rec');
-      } else {
-        indicator.classList.remove('show');
-        card.classList.remove('has-rec');
-      }
-    }
+/* ============ ПОСТРОЕНИЕ ИНТЕРФЕЙСА ============ */
+const $=s=>document.querySelector(s);
+const stage=$('#stage');
+function sizeClass(zh){
+  const n=[...zh].length;
+  if(n>=5) return ' xl';
+  if(n===4) return ' l4';
+  if(n===3) return ' long';
+  return '';
+}
+function cardHTML(w,i){
+  const c=CATS[w.gi];
+  const has=hasRec(w.id);
+  return `<article class="card${sizeClass(w.zh)}" data-id="${w.id}" style="--c:${c.c};--soft:${c.s};--d:${c.d};--i:${i};animation-delay:${i*30}ms">
+    <span class="em">${w.em}</span>
+    <span class="ind${has?' has':''}">${has?'✓':''}</span>
+    <div class="zh">${w.zh}</div>
+    <div class="py">${w.py}</div>
+    <div class="ru">${w.ru}</div>
+  </article>`;
+}
+stage.innerHTML=PAGES.map(p=>`
+  <section class="page">
+    <div class="grid">${p.words.map((w,i)=>cardHTML(w,i)).join('')}</div>
+    <div class="nums">${p.words.map((w,i)=>`<button class="num" data-id="${w.id}">${i+1}</button>`).join('')}</div>
+  </section>`).join('');
+$('#tabs').innerHTML=CATS.map((c,gi)=>
+  `<button class="tab" data-gi="${gi}" style="--tc:${c.c}">${c.ico} ${c.name} (${WORDS.filter(w=>w.gi===gi).length})</button>`
+).join('');
+$('#sub').textContent='Комната · '+WORDS.length+' слов · '+PAGES.length+' страниц';
 
-    function getBestMimeType() {
-      const candidates = ['audio/mp4', 'audio/mp4;codecs=mp4a.40.2', 'audio/webm;codecs=opus', 'audio/webm'];
-      if (typeof MediaRecorder === 'undefined') return '';
-      for (const t of candidates) {
-        try { if (MediaRecorder.isTypeSupported(t)) return t; } catch (e) {}
-      }
-      return '';
-    }
+/* ============ НАВИГАЦИЯ ============ */
+let cur=0;
+function goPage(i){
+  cur=Math.max(0,Math.min(PAGES.length-1,i));
+  stage.scrollTo({left:cur*stage.clientWidth,behavior:'smooth'});
+  updateNav();
+}
+function updateNav(){
+  const gi=PAGES[cur].gi;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',+t.dataset.gi===gi));
+  $('#pos').textContent=(cur+1)+' / '+PAGES.length;
+  $('#prev').disabled=cur===0;
+  $('#next').disabled=cur===PAGES.length-1;
+}
+stage.addEventListener('scroll',()=>{
+  const i=Math.round(stage.scrollLeft/stage.clientWidth);
+  if(i!==cur&&i>=0&&i<PAGES.length){ cur=i; updateNav(); }
+},{passive:true});
+new ResizeObserver(()=>{ stage.scrollLeft=cur*stage.clientWidth; }).observe(stage);
+let wheelLock=0;
+stage.addEventListener('wheel',e=>{
+  const d=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+  if(Math.abs(d)<10) return;
+  const now=Date.now();
+  if(now<wheelLock) return;
+  wheelLock=now+600;
+  goPage(cur+(d>0?1:-1));
+},{passive:true});
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight') goPage(cur+1);
+  if(e.key==='ArrowLeft') goPage(cur-1);
+});
+$('#prev').onclick=()=>goPage(cur-1);
+$('#next').onclick=()=>goPage(cur+1);
+$('#tabs').onclick=e=>{
+  const b=e.target.closest('.tab');
+  if(b) goPage(PAGES.findIndex(p=>p.gi===+b.dataset.gi));
+};
 
-    let mediaRecorder = null;
-    let recordedChunks = [];
-    let recordingKey = null;
-    let currentStream = null;
+/* ============ ОБНОВЛЕНИЕ ИНДИКАТОРОВ ============ */
+function refresh(){
+  document.querySelectorAll('.card').forEach(el=>{
+    const id=el.dataset.id, ind=el.querySelector('.ind');
+    const live=recId===id, has=hasRec(id);
+    ind.className='ind'+(live?' live':has?' has':'');
+    ind.textContent=has&&!live?'✓':'';
+  });
+  document.querySelectorAll('.num').forEach(b=>{
+    const id=b.dataset.id;
+    b.className='num'+(recId===id?' live':hasRec(id)?' has':'');
+  });
+  markSel();
+  const n=WORDS.filter(w=>hasRec(w.id)).length;
+  $('#cnt').textContent='записано '+n+' из '+WORDS.length;
+  $('#fill').style.width=(n/WORDS.length*100)+'%';
+}
 
-    async function handleNumberClick(card, btn) {
-      unlockAudio();
-      const key = card.dataset.key;
+/* ============ СОБЫТИЯ ============ */
+stage.addEventListener('pointerdown',e=>{
+  const el=e.target.closest('.card,.num');
+  if(el) select(el.dataset.id);
+});
+stage.addEventListener('click',e=>{
+  const num=e.target.closest('.num');
+  if(num){ onNumTap(num.dataset.id); return; }
+  const card=e.target.closest('.card');
+  if(card) playCard(BY_ID[card.dataset.id]);
+});
 
-      if (recordingKey === key) {
-        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
-        return;
-      }
-      if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-        mediaRecorder.stop();
-        await new Promise(r => setTimeout(r, 250));
-      }
-      if (recordedAudios[key]) {
-        if (confirm(`Удалить запись №${btn.dataset.num}?`)) {
-          delete recordedAudios[key];
-          try { localStorage.removeItem(STORAGE_PREFIX + key); } catch (e) {}
-          updateNumberButton(card, btn);
-          updateCardIndicator(card);
-        }
-        return;
-      }
-      try {
-        currentStream = await navigator.mediaDevices.getUserMedia({
-          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
-        });
-        const mimeType = getBestMimeType();
-        const options = mimeType ? { mimeType } : {};
-        mediaRecorder = new MediaRecorder(currentStream, options);
-        recordedChunks = [];
-        recordingKey = key;
-
-        btn.classList.add('recording');
-        btn.textContent = '⏹';
-
-        const indicator = card.querySelector('[data-indicator]');
-        if (indicator) {
-          indicator.classList.add('show', 'recording');
-          indicator.textContent = '●';
-        }
-
-        mediaRecorder.ondataavailable = (e) => {
-          if (e.data && e.data.size > 0) recordedChunks.push(e.data);
-        };
-
-        mediaRecorder.onstop = async () => {
-          if (currentStream) {
-            currentStream.getTracks().forEach(t => t.stop());
-            currentStream = null;
-          }
-          btn.classList.remove('recording');
-          btn.textContent = btn.dataset.num;
-
-          const ind = card.querySelector('[data-indicator]');
-          if (ind) {
-            ind.classList.remove('recording');
-            ind.textContent = '✓';
-          }
-
-          if (recordedChunks.length === 0) { recordingKey = null; return; }
-
-          const blobMime = mediaRecorder.mimeType || mimeType || 'audio/mp4';
-          const blob = new Blob(recordedChunks, { type: blobMime });
-          let finalBlob = blob;
-          try { finalBlob = await normalizeAudio(blob); } catch (e) {}
-          let url;
-          try { url = await blobToDataURL(finalBlob); } catch (e) { recordingKey = null; return; }
-
-          recordedAudios[key] = url;
-          try { localStorage.setItem(STORAGE_PREFIX + key, url); }
-          catch (e) { alert('Не хватает места. Удалите старые записи.'); }
-
-          updateNumberButton(card, btn);
-          updateCardIndicator(card);
-          recordingKey = null;
-        };
-
-        mediaRecorder.onerror = () => {
-          if (currentStream) {
-            currentStream.getTracks().forEach(t => t.stop());
-            currentStream = null;
-          }
-          btn.classList.remove('recording');
-          btn.textContent = btn.dataset.num;
-          recordingKey = null;
-        };
-
-        mediaRecorder.start();
-      } catch (err) {
-        alert('Не удалось получить доступ к микрофону.');
-        recordingKey = null;
-      }
-    }
-
-    async function normalizeAudio(blob) {
-      const arrayBuffer = await blob.arrayBuffer();
-      const Ctx = window.AudioContext || window.webkitAudioContext;
-      if (!Ctx) return blob;
-      let audioCtx;
-      try { audioCtx = sharedAudioCtx || new Ctx(); } catch (e) { return blob; }
-      if (audioCtx.state === 'suspended') { try { await audioCtx.resume(); } catch (e) {} }
-      let audioBuffer;
-      try { audioBuffer = await audioCtx.decodeAudioData(arrayBuffer.slice(0)); } catch (e) { return blob; }
-      let peak = 0;
-      for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
-        const data = audioBuffer.getChannelData(ch);
-        for (let i = 0; i < data.length; i++) {
-          const abs = Math.abs(data[i]);
-          if (abs > peak) peak = abs;
-        }
-      }
-      const targetPeak = 0.95;
-      const gain = peak > 0 ? targetPeak / peak : 1;
-      const cappedGain = Math.min(gain, 8);
-      for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
-        const data = audioBuffer.getChannelData(ch);
-        for (let i = 0; i < data.length; i++) {
-          data[i] = Math.max(-1, Math.min(1, data[i] * cappedGain));
-        }
-      }
-      return audioBufferToWav(audioBuffer);
-    }
-
-    function audioBufferToWav(buffer) {
-      const numCh = buffer.numberOfChannels;
-      const sampleRate = buffer.sampleRate;
-      const length = buffer.length * numCh * 2 + 44;
-      const arrayBuffer = new ArrayBuffer(length);
-      const view = new DataView(arrayBuffer);
-      const writeString = (offset, str) => {
-        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
-      };
-      writeString(0, 'RIFF');
-      view.setUint32(4, length - 8, true);
-      writeString(8, 'WAVE');
-      writeString(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true);
-      view.setUint16(22, numCh, true);
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * numCh * 2, true);
-      view.setUint16(32, numCh * 2, true);
-      view.setUint16(34, 16, true);
-      writeString(36, 'data');
-      view.setUint32(40, length - 44, true);
-      let offset = 44;
-      const channels = [];
-      for (let i = 0; i < numCh; i++) channels.push(buffer.getChannelData(i));
-      for (let i = 0; i < buffer.length; i++) {
-        for (let ch = 0; ch < numCh; ch++) {
-          let sample = Math.max(-1, Math.min(1, channels[ch][i]));
-          sample = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
-          view.setInt16(offset, sample, true);
-          offset += 2;
-        }
-      }
-      return new Blob([arrayBuffer], { type: 'audio/wav' });
-    }
-
-    function blobToDataURL(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    function speakRussian(text) {
-      const cleanText = text.trim();
-      if (!cleanText) return;
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'ru-RU';
-      utterance.rate = 0.85;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
-      const voice = getRussianVoice();
-      if (voice) utterance.voice = voice;
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function playRecorded(key, onEnd) {
-      const url = recordedAudios[key];
-      if (!url) { if (onEnd) onEnd(); return; }
-      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') sharedAudioCtx.resume().catch(() => {});
-      const audio = new Audio(url);
-      audio.volume = 1.0;
-      audio.setAttribute('playsinline', 'true');
-      audio.setAttribute('webkit-playsinline', 'true');
-      audio.onended = () => { if (onEnd) onEnd(); };
-      audio.onerror = () => { if (onEnd) onEnd(); };
-      const p = audio.play();
-      if (p && p.catch) p.catch(() => { if (onEnd) onEnd(); });
-    }
-
-    function speakChineseAndRussian(card) {
-      window.speechSynthesis.cancel();
-      const hanziText = card.dataset.hanziAudio;
-      const key = card.dataset.key;
-      const russianEl = card.querySelector('.russian');
-      const russianText = russianEl ? russianEl.textContent : card.dataset.russianAudio;
-
-      const utter1 = new SpeechSynthesisUtterance(hanziText);
-      utter1.lang = 'zh-CN';
-      utter1.rate = 0.7;
-      utter1.pitch = 1.0;
-      utter1.volume = 1.0;
-      const chVoice = getChineseVoice();
-      if (chVoice) utter1.voice = chVoice;
-
-      let spoken = false;
-      function speakTranslationOnce() {
-        if (spoken) return;
-        spoken = true;
-        if (recordedAudios[key]) {
-          playRecorded(key, null);
-        } else {
-          speakRussian(russianText);
-        }
-      }
-      utter1.onend = () => setTimeout(speakTranslationOnce, 800);
-      utter1.onerror = () => setTimeout(speakTranslationOnce, 800);
-      window.speechSynthesis.speak(utter1);
-    }
-
-    function clearActive() { cards.forEach(c => c.classList.remove('active')); }
-
-    loadSavedRecordings();
-    createNumberButtons();
-    cards.forEach(card => updateCardIndicator(card));
-
-    cards.forEach(card => {
-      card.addEventListener('click', function(e) {
-        if (e.target.closest('.rec-num')) return;
-        e.stopPropagation();
-        window.speechSynthesis.cancel();
-        clearActive();
-        this.classList.add('active');
-        setTimeout(() => speakChineseAndRussian(this), 60);
-      });
-    });
-
-    document.addEventListener('click', function(e) {
-      if (!e.target.closest('.card') && !e.target.closest('.rec-panel')) {
-        window.speechSynthesis.cancel();
-        clearActive();
-      }
-    });
-
-    window.speechSynthesis.getVoices();
-    window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-  })();
+refresh();
+updateNav();
 </script>
-
 </body>
 </html>
